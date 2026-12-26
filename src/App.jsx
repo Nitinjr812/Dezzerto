@@ -55,7 +55,7 @@ export default function App() {
     if (!nodes.length) return;
     const oldTitle = document.title;
     document.title = " ";
-    const heightOf = (node) => (c.h > 0 ? c.h : receiptHeightMm(node, c));
+    const heightOf = (node) => Math.max(c.h > 0 ? c.h : receiptHeightMm(node, c), c.w + 10);
     if (ONE_JOB && nodes.length > 1) {
       document.body.dataset.print = "all";
       applyPrintCss(c, Math.max(...nodes.map((x) => heightOf(x[1]))));

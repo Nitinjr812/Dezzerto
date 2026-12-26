@@ -12,7 +12,7 @@ const FILE = process.env.DATA_FILE || path.join(__dirname, "data.json");
 const DIST = path.join(__dirname, "..", "dist");
 
 /* The local file is the working copy (the POS keeps running without internet).
-   When MONGODB_URI is set, every change is also mirrored to MongoDB in the background. */
+  When MONGODB_URI is set, every change is also mirrored to MongoDB in the background. */
 const readLocal = () => (fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : null);
 const writeLocal = () => { fs.writeFileSync(FILE + ".tmp", JSON.stringify(db)); fs.renameSync(FILE + ".tmp", FILE); };
 const fix = (x) => {
@@ -81,7 +81,7 @@ const get = (fn) => wrap(fn);
 const mut = (fn, ...tags) => wrap(fn, tags);
 const str = (v) => String(v ?? "").trim();
 /* Discount an offer gives. Whole-bill offers apply to the bill; category/item offers apply per matching line
-   (a flat amount is taken off every unit). The manual discount % is applied first. */
+  (a flat amount is taken off every unit). The manual discount % is applied first. */
 function offerAmt(o, lines, disc) {
   const f = 1 - disc / 100;
   if (!o.scope || o.scope === "bill") {
@@ -97,7 +97,12 @@ function offerAmt(o, lines, disc) {
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-
+if (process.env.APP_PASSWORD) {
+  app.use("/api", (req, res, next) => {
+    if (req.path === "/health" || req.headers["x-pos-key"] === process.env.APP_PASSWORD) return next();
+    res.status(401).json({ error: "Password required" });
+  });
+}
 app.get("/api/health", get(() => ({ mongo: !mongo.enabled ? "off" : !online ? "offline" : dirty.size || billOps.length ? "syncing" : "online" })));
 app.get("/api/bootstrap", get(() => ({ settings: db.settings, cats: db.cats, menu: db.menu, bills: db.bills, held: db.held, offers: db.offers })));
 
