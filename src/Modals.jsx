@@ -2,7 +2,7 @@ import { api } from "./api";
 import { fmtD, money, newCur } from "./util";
 import { Bill, Kot } from "./Receipt";
 
-export default function ModalBody({ m, d, cur, setCur, load, setView, setModal, printJobs }) {
+export default function ModalBody({ m, d, cur, setCur, load, setView, setModal, printJobs, logout }) {
   const s = d.settings, close = () => setModal(null);
   const done = (
     <div className="noprint" style={{ textAlign: "right", marginTop: 10 }}>
@@ -20,7 +20,8 @@ export default function ModalBody({ m, d, cur, setCur, load, setView, setModal, 
         <b>Menu</b>
         <div style={{ marginTop: 8 }}>
           {pages.map((p) => <button key={p[0]} className="sec" style={row} onClick={() => { close(); setView(p[0]); }}>{p[1]}</button>)}
-          <button className="sec" style={{ ...row, marginBottom: 0 }} onClick={theme}>Light / Dark</button>
+          <button className="sec" style={row} onClick={theme}>Light / Dark</button>
+          {localStorage.getItem("pos_key") && <button className="sec" style={{ ...row, marginBottom: 0 }} onClick={() => { close(); logout(); }}>Logout</button>}
         </div>
         {done}
       </>
