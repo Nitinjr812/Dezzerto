@@ -3,6 +3,7 @@ import { api } from "./api";
 import { newCur, useCur } from "./util";
 import Header from "./Header.jsx";
 import Pos from "./Pos.jsx";
+import Login from "./Login.jsx";
 import ModalBody from "./Modals.jsx";
 import { Dashboard, MenuManager, Offers, OnOff, Orders, Settings } from "./Pages.jsx";
 
@@ -37,9 +38,16 @@ export default function App() {
   const [d, setD] = useState(null), [err, setErr] = useState("");
   const [view, setView] = useState("pos"), [modal, setModal] = useState(null), [msg, setMsg] = useState("");
   const [cur, setCur] = useCur(), [cat, setCat] = useState("");
+  const [login, setLogin] = useState(false), [loginErr, setLoginErr] = useState("");
   const tm = useRef();
 
-  const load = useCallback(() => api.get("/bootstrap").then((x) => { setD(x); setErr(""); }).catch((e) => setErr(e.message)), []);
+  const load = useCallback(() => api.get("/bootstrap").then((x) => { setD(x); setErr(""); setLogin(false); }).catch((e) => { if (e.status === 401) setLogin(true); else setErr(e.message); }), []);
+  const doLogin = async (pw) => {
+    localStorage.setItem("pos_key", pw);
+    try { const x = await api.get("/bootstrap"); setD(x); setErr(""); setLogin(false); setLoginErr(""); }
+    catch (e) { localStorage.removeItem("pos_key"); setLoginErr(e.status === 401 ? "Wrong password" : e.message); }
+  };
+  const logout = () => { localStorage.removeItem("pos_key"); setD(null); setLoginErr(""); setLogin(true); };
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
     if (!d) return;
@@ -55,7 +63,7 @@ export default function App() {
     if (!nodes.length) return;
     const oldTitle = document.title;
     document.title = " ";
-    const heightOf = (node) => Math.max(c.h > 0 ? c.h : receiptHeightMm(node, c), c.w + 10);
+    const heightOf = (node) => (c.h > 0 ? c.h : receiptHeightMm(node, c));
     if (ONE_JOB && nodes.length > 1) {
       document.body.dataset.print = "all";
       applyPrintCss(c, Math.max(...nodes.map((x) => heightOf(x[1]))));
@@ -86,9 +94,10 @@ export default function App() {
 
   const toast = (t) => { setMsg(t); clearTimeout(tm.current); tm.current = setTimeout(() => setMsg(""), 1800); };
 
+  if (login) return <Login onLogin={doLogin} error={loginErr} />;
   if (!d) return <div className="empty">{err ? "Cannot reach the server: " + err : "Loading…"}</div>;
 
-  const ctx = { d, load, toast, cur, setCur, cat, setCat, setView, setModal, printJobs };
+  const ctx = { d, load, toast, cur, setCur, cat, setCat, setView, setModal, printJobs, logout };
   const newOrder = () => { setCur(newCur()); setView("pos"); };
   const findNo = (v, k) => {
     const b = d.bills.find((x) => String(k === "no" ? x.no : x.kot) === v.trim());

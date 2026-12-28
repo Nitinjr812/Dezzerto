@@ -133,3 +133,9 @@ textarea{background:var(--panel);color:var(--ink);border:1px solid var(--line);b
   body[data-print="kot"] .pp{display:none!important}
    body[data-print="all"] .kot{break-after:page;page-break-after:always}
 }
+.login{height:100%;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg)}
+.login-card{width:340px;max-width:100%;display:flex;flex-direction:column;gap:14px;padding:24px;margin:0}
+.login-card h1{text-align:center}
+.login-card label{display:flex;flex-direction:column;gap:4px;color:var(--mut)}
+.login-card input{padding:10px 12px}
+.login-err{color:var(--acc);text-align:center}
