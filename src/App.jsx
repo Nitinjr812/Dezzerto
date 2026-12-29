@@ -86,7 +86,10 @@ export default function App() {
 
   useEffect(() => {
     if (modal?.print) {
-      const t = setTimeout(() => printJobs(modal.kind === "kot" ? ["kot"] : ["kot", "bill"]), 350);
+      const t = setTimeout(async () => {
+        await printJobs(modal.kind === "kot" ? ["kot"] : ["kot", "bill"]);
+        setModal((m) => (m === modal ? null : m)); // close the preview by itself once printing is done
+      }, 350);
       return () => clearTimeout(t);
     }
   }, [modal]); // eslint-disable-line react-hooks/exhaustive-deps
